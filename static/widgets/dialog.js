@@ -51,7 +51,7 @@ export function confirmAction({ title, message, confirmLabel = "Confirm", cancel
         let dialog;
         const okBtn = h("button", {
             type: "button",
-            class: danger ? "danger ui-btn-danger" : "primary ui-btn-primary",
+            class: danger ? "btn btn-danger ui-btn ui-btn-danger" : "btn btn-primary ui-btn ui-btn-primary",
             onclick: () => {
                 resolve(true);
                 dialog.close();
@@ -60,7 +60,7 @@ export function confirmAction({ title, message, confirmLabel = "Confirm", cancel
 
         const cancelBtn = h("button", {
             type: "button",
-            class: "secondary ui-btn-secondary",
+            class: "btn btn-secondary ui-btn ui-btn-secondary",
             onclick: () => {
                 resolve(false);
                 dialog.close();
@@ -68,7 +68,8 @@ export function confirmAction({ title, message, confirmLabel = "Confirm", cancel
         }, cancelLabel);
 
         const body = typeof message === "string" ? h("p", { class: "ui-dialog-message" }, message) : message;
-        dialog = new Dialog({ title, body, actions: [cancelBtn, okBtn] });
+        // Primary action first on the left, cancel button secondary next to it (Drone CI pattern)
+        dialog = new Dialog({ title, body, actions: [okBtn, cancelBtn] });
         dialog.dialog.addEventListener("close", () => resolve(false));
         dialog.open();
     });

@@ -116,6 +116,7 @@ export class Dropdown {
         this._value = String(val ?? "");
         if (this.hiddenInput) this.hiddenInput.value = this._value;
         if (this.labelSpan) this.labelSpan.textContent = this.#labelFor(this._value);
+        this.#renderItems();
         if (notify) {
             this.onChange(this._value);
             const listeners = this._listeners.get("change") || [];

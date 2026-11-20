@@ -55,4 +55,8 @@ export class Field {
         this.input.setAttribute("aria-invalid", message ? "true" : "false");
         this.note.textContent = message || this.hint;
     }
+
+    clearError() {
+        this.setError(null);
+    }
 }

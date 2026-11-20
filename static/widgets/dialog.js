@@ -1,17 +1,31 @@
 // mui-js/static/widgets/dialog.js
 import { h } from "../core.js";
 
+function defaultCloseIcon() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "icon");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M18 6 6 18M6 6l12 12");
+    svg.appendChild(path);
+    return svg;
+}
+
 // Accessible, headless Modal Dialog on HTML <dialog>.
 // Handles backdrop, Esc to close, focus trap, and close on backdrop click.
 export class Dialog {
-    constructor({ title = "", body, actions = [], closeIcon = "✕", className = "" } = {}) {
-        this.closeBtn = closeIcon !== null ? h("button", {
+    constructor({ title = "", body, actions = [], closeIcon, className = "" } = {}) {
+        const icon = closeIcon !== undefined ? closeIcon : defaultCloseIcon();
+        this.closeBtn = icon !== null ? h("button", {
             type: "button",
-            class: "ui-dialog-close",
+            class: "ui-dialog-close btn-close",
             "aria-label": "Close",
-            rel: "prev",
             onclick: () => this.close(),
-        }, closeIcon) : null;
+        }, icon) : null;
 
         const headerChildren = [h("strong", { class: "ui-dialog-title" }, title)];
         if (this.closeBtn) headerChildren.push(this.closeBtn);

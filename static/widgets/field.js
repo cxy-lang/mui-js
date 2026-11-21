@@ -29,13 +29,16 @@ export class Field {
         });
 
         this.note = h("small", { class: "field-note ui-field-note" }, hint);
-        this.labelSpan = h("span", { class: "field-label ui-field-label" }, label, required ? " *" : "");
+        this.labelSpan = label ? h("span", { class: "field-label ui-field-label" }, label, required ? " *" : "") : null;
+
+        const children = [];
+        if (this.labelSpan) children.push(this.labelSpan);
+        children.push(this.input);
+        if (hint) children.push(this.note);
 
         this.el = inline
-            ? h("label", { class: `field field-inline ui-field ui-field-inline ${className}`.trim() },
-                this.labelSpan, this.input, this.note)
-            : h("label", { class: `field ui-field ${className}`.trim() },
-                this.labelSpan, this.input, this.note);
+            ? h("label", { class: `field field-inline ui-field ui-field-inline ${className}`.trim() }, ...children)
+            : h("label", { class: `field ui-field ${className}`.trim() }, ...children);
 
         this.input.addEventListener("input", () => this.setError(null));
         if (autofocus) setTimeout(() => this.input.focus(), 0);

@@ -2,12 +2,15 @@
 // Headless, unstyled UI widgets.
 
 export { Dialog, confirmAction, ConfirmDelete } from "./widgets/dialog.js";
+export { Button } from "./widgets/button.js";
+export { Input } from "./widgets/input.js";
 export { Field } from "./widgets/field.js";
 export { TagInput } from "./widgets/tags.js";
 export { Toast } from "./widgets/toast.js";
 export { CopyField } from "./widgets/copy.js";
 export { Switch } from "./widgets/switch.js";
 export { SuggestBox } from "./widgets/suggest.js";
+export { CronInput } from "./widgets/cron.js";
 export { EditableTable, KeyValueEditor } from "./widgets/table.js";
 export { ProgressBar } from "./widgets/progress.js";
 export { RangeSlider } from "./widgets/range.js";

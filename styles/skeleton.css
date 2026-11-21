@@ -22,19 +22,28 @@ dialog.ui-dialog[open] {
     display: flex;
     flex-direction: column;
     max-width: 90vw;
-    max-height: 90vh;
-    overflow-y: auto;
+    max-height: calc(100vh - 3rem);
+    overflow: hidden;
 }
 .ui-dialog-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-shrink: 0;
+}
+.ui-dialog-body,
+.ui-dialog-message,
+.ui-dialog-content > :not(header):not(footer) {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
 }
 .ui-dialog-footer {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
+    flex-shrink: 0;
 }
 
 /* Toast container functional positioning */
@@ -567,4 +576,107 @@ dialog.ui-dialog[open] {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+}
+
+/* Button functional layout */
+.ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.ui-btn:disabled {
+    cursor: not-allowed;
+}
+
+/* Input functional layout */
+.ui-input-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 100%;
+}
+.ui-input {
+    width: 100%;
+    box-sizing: border-box;
+}
+.ui-input-prefix,
+.ui-input-suffix {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.ui-input-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+    line-height: 1;
+}
+
+/* CronInput functional layout */
+.ui-cron-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+.ui-cron-segmented {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    width: 100%;
+}
+.ui-cron-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+.ui-cron-part-input {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+}
+.ui-cron-col-label {
+    font-size: 0.6875rem;
+    text-align: center;
+    margin-top: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.ui-cron-sep-dot {
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    user-select: none;
+    line-height: 1;
+}
+
+/* EditableTable functional layout */
+.ui-editable-table-wrap {
+    width: 100%;
+}
+.ui-editable-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.ui-editable-table td.ui-table-actions {
+    white-space: nowrap;
+}
+.ui-add-row-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }

@@ -55,7 +55,15 @@ export class CommandPalette {
             h("article", { class: "ui-dialog-content ui-cmd-content" }, header, this.list)
         );
 
-        document.body.append(this.dialog);
+        if (document.body) {
+            document.body.append(this.dialog);
+        } else {
+            document.addEventListener("DOMContentLoaded", () => {
+                if (document.body && !document.body.contains(this.dialog)) {
+                    document.body.append(this.dialog);
+                }
+            });
+        }
 
         // Global hotkey listener
         window.addEventListener("keydown", (e) => {

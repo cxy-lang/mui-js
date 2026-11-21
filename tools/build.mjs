@@ -5,6 +5,7 @@
 //
 //   node tools/build.mjs --self              # build mui-js itself into dist/
 //   node tools/build.mjs --config ./ui.json  # build a project using its config
+//   node tools/build.mjs --clean             # clean build output directory and dev cache
 //   node tools/build.mjs --check             # fail if entry chunk is over budget
 
 import { execFileSync } from "node:child_process";
@@ -19,6 +20,7 @@ import {
     writeFileSync,
     chmodSync,
     copyFileSync,
+    cpSync,
     statSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -234,6 +236,15 @@ export async function buildProject(config = {}, flags = new Map()) {
 
         if (entries.length > 0) {
             const allPages = [];
+            if (config.pagesDir) {
+                const pDir = path.join(rootDir, config.pagesDir);
+                if (existsSync(pDir)) {
+                    const files = readdirSync(pDir)
+                        .filter((f) => f.endsWith(".js") && !f.startsWith("."))
+                        .map((f) => path.join(pDir, f));
+                    allPages.push(...files);
+                }
+            }
             for (const ep of entries) {
                 const src = readFileSync(ep, "utf8");
                 const lazy = [...new Set([...src.matchAll(/import\("(?:\.\/pages\/)?([\w-]+\.js)"\)/g)].map((m) => m[1]))];
@@ -257,8 +268,8 @@ export async function buildProject(config = {}, flags = new Map()) {
             }
 
             // Decomposes "import { X } from 'mui/widgets'" into direct imports to prevent chunk poisoning
-            function decomposeBarrel(src, fileDir) {
-                let res = src.replace(/import\s*\{([^}]+)\}\s*from\s*["']mui\/widgets(?:\.js)?["'];?/g, (match, importsStr) => {
+            function decomposeBarrel(src) {
+                return src.replace(/import\s*\{([^}]+)\}\s*from\s*["']mui\/widgets(?:\.js)?["'];?/g, (match, importsStr) => {
                     const specifiers = importsStr.split(",").map((s) => s.trim()).filter(Boolean);
                     const fileToSpecifiers = new Map();
                     const unmapped = [];
@@ -281,36 +292,33 @@ export async function buildProject(config = {}, flags = new Map()) {
                     }
                     return lines.join("\n");
                 });
-
-                res = res.replace(/(from|import)\s*\(?["'](\.\.?\/[^"']+)["']\)?/g, (match, verb, rel) => {
-                    const abs = path.resolve(fileDir, rel);
-                    return verb === "import" ? `import("${abs}")` : `from "${abs}"`;
-                });
-                return res;
             }
 
             const tmpSrc = path.join(tmp, "src");
             mkdirSync(tmpSrc, { recursive: true });
 
-            const decomposedEntries = [];
-            for (const ep of entries) {
-                const src = readFileSync(ep, "utf8");
-                const relPath = path.relative(rootDir, ep);
-                const outPath = path.join(tmpSrc, relPath);
-                mkdirSync(path.dirname(outPath), { recursive: true });
-                writeFileSync(outPath, decomposeBarrel(src, path.dirname(ep)));
-                decomposedEntries.push(outPath);
+            // Mirror all files under rootDir to tmpSrc so relative imports resolve naturally
+            const srcRoot = path.join(rootDir, "src");
+            if (existsSync(srcRoot)) {
+                cpSync(srcRoot, path.join(tmpSrc, "src"), { recursive: true });
             }
 
-            const decomposedPages = [];
-            for (const pp of allPages) {
-                const src = readFileSync(pp, "utf8");
-                const relPath = path.relative(rootDir, pp);
-                const outPath = path.join(tmpSrc, relPath);
-                mkdirSync(path.dirname(outPath), { recursive: true });
-                writeFileSync(outPath, decomposeBarrel(src, path.dirname(pp)));
-                decomposedPages.push(outPath);
+            function processDir(dir) {
+                if (!existsSync(dir)) return;
+                for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                    const full = path.join(dir, entry.name);
+                    if (entry.isDirectory()) {
+                        processDir(full);
+                    } else if (entry.isFile() && entry.name.endsWith(".js")) {
+                        const content = readFileSync(full, "utf8");
+                        writeFileSync(full, decomposeBarrel(content));
+                    }
+                }
             }
+            processDir(tmpSrc);
+
+            const decomposedEntries = entries.map((ep) => path.join(tmpSrc, path.relative(rootDir, ep)));
+            const decomposedPages = allPages.map((pp) => path.join(tmpSrc, path.relative(rootDir, pp)));
 
             const metaFile = path.join(tmp, "meta.json");
             const esbuildArgs = [
@@ -484,8 +492,57 @@ export async function buildProject(config = {}, flags = new Map()) {
     return assets;
 }
 
+// Clean output and dev cache directories
+export async function cleanOutput(config = {}, flags = new Map()) {
+    const targets = new Set();
+
+    if (flags.has("self") || process.cwd() === PKG_ROOT) {
+        if (process.env.BUILD_DIR) {
+            targets.add(path.join(process.env.BUILD_DIR, "dist"));
+        }
+        targets.add(path.join(PKG_ROOT, "dist"));
+        targets.add(path.join(PKG_ROOT, ".cxy", "build", "dist"));
+    }
+
+    const rootDir = path.resolve(process.cwd(), config.rootDir || "./ui-static");
+    const outDir = config.outDir
+        ? path.resolve(process.cwd(), config.outDir)
+        : path.join(rootDir, "dist");
+
+    targets.add(outDir);
+    targets.add(path.resolve(process.cwd(), "dist"));
+    targets.add(path.join(rootDir, ".mui-dev"));
+    targets.add(path.resolve(process.cwd(), ".mui-dev"));
+
+    let cleanedCount = 0;
+    for (const target of targets) {
+        if (existsSync(target)) {
+            rmSync(target, { recursive: true, force: true });
+            const rel = path.relative(process.cwd(), target);
+            console.error(`cleaned ${rel || target}/`);
+            cleanedCount++;
+        }
+    }
+
+    if (cleanedCount === 0) {
+        const rel = path.relative(process.cwd(), outDir);
+        console.error(`already clean (${rel}/)`);
+    }
+}
+
 // Main execution when run from CLI
 const flags = parseArgs();
+
+if (flags.has("clean")) {
+    let config = {};
+    const cfgPath = flags.get("config") || "ui.config.json";
+    if (existsSync(cfgPath)) {
+        config = JSON.parse(readFileSync(cfgPath, "utf8"));
+    }
+    await cleanOutput(config, flags);
+    process.exit(0);
+}
+
 const bin = await ensureEsbuild();
 
 if (flags.has("self")) {

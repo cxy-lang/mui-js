@@ -1,5 +1,6 @@
 // mui-js/static/widgets/dialog.js
 import { h } from "../core.js";
+import { Button } from "./button.js";
 
 function defaultCloseIcon() {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -60,30 +61,38 @@ export class Dialog {
 }
 
 // Simple Yes/No or Confirm/Cancel action in a dialog.
-export function confirmAction({ title, message, confirmLabel = "Confirm", cancelLabel = "Cancel", danger = false }) {
+export function confirmAction({ title, message, confirmLabel = "Confirm", cancelLabel = "Cancel", danger = false, onConfirm = null }) {
     return new Promise((resolve) => {
         let dialog;
-        const okBtn = h("button", {
-            type: "button",
-            class: danger ? "btn btn-danger ui-btn ui-btn-danger" : "btn btn-primary ui-btn ui-btn-primary",
-            onclick: () => {
+        const okBtn = new Button({
+            label: confirmLabel,
+            variant: danger ? "danger" : "primary",
+            onClick: async () => {
+                if (onConfirm) {
+                    okBtn.setDisabled(true);
+                    try {
+                        await onConfirm();
+                    } finally {
+                        okBtn.setDisabled(false);
+                    }
+                }
                 resolve(true);
                 dialog.close();
             },
-        }, confirmLabel);
+        });
 
-        const cancelBtn = h("button", {
-            type: "button",
-            class: "btn btn-secondary ui-btn ui-btn-secondary",
-            onclick: () => {
+        const cancelBtn = new Button({
+            label: cancelLabel,
+            variant: "secondary",
+            onClick: () => {
                 resolve(false);
                 dialog.close();
             },
-        }, cancelLabel);
+        });
 
         const body = typeof message === "string" ? h("p", { class: "ui-dialog-message" }, message) : message;
         // Primary action first on the left, cancel button secondary next to it (Drone CI pattern)
-        dialog = new Dialog({ title, body, actions: [okBtn, cancelBtn] });
+        dialog = new Dialog({ title, body, actions: [okBtn.el, cancelBtn.el] });
         dialog.dialog.addEventListener("close", () => resolve(false));
         dialog.open();
     });
@@ -100,17 +109,17 @@ export class ConfirmDelete {
             placeholder: confirmText,
         });
         this.error = h("p", { class: "field-error ui-field-error", role: "alert", hidden: true });
-        this.button = h("button", {
-            type: "button",
-            class: "danger ui-btn-danger",
+        this.button = new Button({
+            label: confirmLabel,
+            variant: "danger",
             disabled: true,
-        }, confirmLabel);
+        });
 
-        const cancel = h("button", {
-            type: "button",
-            class: "secondary ui-btn-secondary",
-            onclick: () => this.dialog.close(),
-        }, "Cancel");
+        const cancel = new Button({
+            label: "Cancel",
+            variant: "secondary",
+            onClick: () => this.dialog.close(),
+        });
 
         const body = h("div", { class: "ui-confirm-delete-body" },
             h("p", { class: "ui-dialog-message" }, message),
@@ -121,24 +130,24 @@ export class ConfirmDelete {
             this.error
         );
 
-        this.dialog = new Dialog({ title, body, actions: [cancel, this.button] });
+        this.dialog = new Dialog({ title, body, actions: [this.button.el, cancel.el] });
 
         this.input.addEventListener("input", () => {
-            this.button.disabled = this.input.value !== confirmText;
+            this.button.setDisabled(this.input.value !== confirmText);
         });
 
-        this.button.addEventListener("click", async () => {
-            this.button.disabled = true;
-            this.button.setAttribute("aria-busy", "true");
+        this.button.el.addEventListener("click", async () => {
+            this.button.setDisabled(true);
+            this.button.el.setAttribute("aria-busy", "true");
             this.error.hidden = true;
             try {
                 await onConfirm();
                 this.dialog.close();
-            } catch (e) {
-                this.error.textContent = e.message;
+            } catch (err) {
+                this.error.textContent = (err && err.message) || String(err);
                 this.error.hidden = false;
-                this.button.removeAttribute("aria-busy");
-                this.button.disabled = this.input.value !== confirmText;
+                this.button.setDisabled(false);
+                this.button.el.removeAttribute("aria-busy");
             }
         });
     }

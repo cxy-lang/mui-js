@@ -2,6 +2,7 @@
 import { h } from "../core.js";
 import { confirmAction } from "./dialog.js";
 import { Dropdown } from "./dropdown.js";
+import { Button } from "./button.js";
 
 // Accessible, headless In-Place Editable Table.
 // Rows are read-only until edit action clicked. Enter commits, Escape cancels.
@@ -25,14 +26,28 @@ export class EditableTable {
             labels.remove = () => text;
         }
 
-        const add = opts.add === undefined ? { label: "+ Add" } : opts.add;
-        this.addButton = add
-            ? h("button", {
-                type: "button",
-                class: "secondary outline add-row ui-add-row-btn",
-                onclick: add.onClick || (() => this.addNew()),
-            }, typeof add === "object" ? add.label : "+ Add")
-            : null;
+        const add = opts.add === undefined ? { label: "Add" } : opts.add;
+        if (add) {
+            if (add instanceof Element) {
+                this.addButton = add;
+            } else if (add && add.el instanceof Element) {
+                this.addButton = add.el;
+            } else {
+                const addOpts = typeof add === "object" ? add : { label: String(add) };
+                const label = addOpts.label !== undefined ? addOpts.label : "Add";
+                const btn = new Button({
+                    label,
+                    icon: addOpts.icon || null,
+                    variant: addOpts.variant || "secondary",
+                    size: addOpts.size || "sm",
+                    className: `add-row ui-add-row-btn ${addOpts.className || addOpts.cls || ""}`.trim(),
+                    onClick: addOpts.onClick || (() => this.addNew()),
+                });
+                this.addButton = btn.el;
+            }
+        } else {
+            this.addButton = null;
+        }
 
         this.el = h(
             "div",
@@ -359,7 +374,7 @@ export class EditableTable {
 
 // Simple key-value editor backed by EditableTable
 export class KeyValueEditor extends EditableTable {
-    constructor(initial = {}, { onSave = null, onRemove = null, onChange = () => {}, keyLabel = "Key", valueLabel = "Value" } = {}) {
+    constructor(initial = {}, { onSave = null, onRemove = null, onChange = () => {}, keyLabel = "Key", valueLabel = "Value", ...rest } = {}) {
         super({
             rows: Object.entries(initial).map(([key, value]) => ({ key, value: String(value ?? "") })),
             columns: [
@@ -369,6 +384,7 @@ export class KeyValueEditor extends EditableTable {
             onSave,
             onRemove,
             onChange,
+            ...rest,
         });
     }
 

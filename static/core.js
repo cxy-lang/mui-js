@@ -5,11 +5,14 @@
 
 function appendChildren(parent, children) {
     for (let i = 0; i < children.length; i++) {
-        const c = children[i];
+        let c = children[i];
         if (c === null || c === undefined || c === false) continue;
         if (Array.isArray(c)) {
             appendChildren(parent, c);
         } else {
+            if (c && typeof c === "object" && c.el && c.el.nodeType) {
+                c = c.el;
+            }
             parent.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
         }
     }
@@ -128,6 +131,8 @@ export class Component {
 
     // Enhances target in place (progressive hydration over SSR DOM)
     attach(target, props = null) {
+        if (target && target._attached) return this;
+        if (target) target._attached = true;
         this.target = target;
         this.props = props;
         this.bind();

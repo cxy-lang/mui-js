@@ -18,6 +18,13 @@ pub struct Manifest {
 }
 
 var _muiManifest: Manifest? = null
+var _muiDevMode: bool = false
+
+pub func setMuiDevMode(dev: bool): void {
+    _muiDevMode = dev
+}
+
+pub func isMuiDevMode(): bool => _muiDevMode
 
 // In development, copies pre-built mui-js distribution files into the application's
 // static root directory under `<rootDir>/.mui-dev` (e.g. `./ui-static/.mui-dev`).
@@ -49,6 +56,7 @@ pub func serveMuiDev(
     var cmd = f"mkdir -p '{target}' && cp -R '{sourceDir}'/* '{target}/'"
     execute(cmd.str(), {}) catch discard
     var manifestFile = f"{target}/manifest.json"
+    _muiDevMode = true
     loadMuiManifest(manifestFile.str())
 }
 
@@ -57,14 +65,16 @@ pub func loadMuiManifest(manifestPath: string = null): bool {
     var p = String()
     if manifestPath != null && !strview(manifestPath).empty() {
         p = String(manifestPath)
+    } else if exists("ui-static/dist/manifest.json") {
+        p = "ui-static/dist/manifest.json".S
+    } else if exists("dist/manifest.json") {
+        p = "dist/manifest.json".S
     } else if exists(".cxy/build/dist/manifest.json") {
         p = ".cxy/build/dist/manifest.json".S
     } else if exists(".cxy/packages/mui-js/.cxy/build/dist/manifest.json") {
         p = ".cxy/packages/mui-js/.cxy/build/dist/manifest.json".S
     } else if exists("../mui-js/.cxy/build/dist/manifest.json") {
         p = "../mui-js/.cxy/build/dist/manifest.json".S
-    } else if exists("dist/manifest.json") {
-        p = "dist/manifest.json".S
     }
 
     if p.empty() || !exists(p.str()) {
@@ -102,7 +112,10 @@ pub func muiAssetUrl(name: strview, devPrefix: strview = "/static".s): String {
 }
 
 pub class MuiAssets: View {
-    func `init`() {}
+    _dev: bool = false
+    func `init`(dev: bool = false) {
+        _dev = dev
+    }
 
     @override
     func render(os: &OutputStream): void {
@@ -110,6 +123,11 @@ pub class MuiAssets: View {
         var skel = muiAssetUrl("skeleton.css".s)
         if !skel.empty() {
             os << "  <link rel=\"stylesheet\" href=\"" << skel << "\" />\n"
+        }
+
+        var isDev = _dev || _muiDevMode
+        if !isDev {
+            return
         }
 
         if _muiManifest {

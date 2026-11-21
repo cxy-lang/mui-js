@@ -27,4 +27,24 @@ export const Toast = {
             setTimeout(() => toast.remove(), 250);
         }, durationMs);
     },
+
+    success(message, durationMs) {
+        Toast.show(message, "success", durationMs);
+    },
+
+    danger(message, durationMs) {
+        Toast.show(message, "danger", durationMs);
+    },
+
+    error(message, durationMs) {
+        Toast.show(message, "danger", durationMs);
+    },
+
+    info(message, durationMs) {
+        Toast.show(message, "info", durationMs);
+    },
+
+    warning(message, durationMs) {
+        Toast.show(message, "warning", durationMs);
+    },
 };

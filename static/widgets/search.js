@@ -1,6 +1,21 @@
 // mui-js/static/widgets/search.js
 import { h } from "../core.js";
 
+function defaultCloseIcon() {
+    if (typeof document === "undefined" || !document.createElementNS) return "✕";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "icon");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M18 6 6 18M6 6l12 12");
+    svg.appendChild(path);
+    return svg;
+}
+
 // Accessible, debounced Search & Filter Bar for server-side list queries.
 export class SearchFilterBar {
     constructor({
@@ -9,7 +24,7 @@ export class SearchFilterBar {
         debounceMs = 250,
         icon = null,
         clearable = true,
-        clearIcon = "✕",
+        clearIcon = undefined,
         onChange = () => {},
         onClear = () => {},
         className = "",
@@ -18,7 +33,8 @@ export class SearchFilterBar {
         this.onChange = onChange;
         this.onClear = onClear;
         this.clearable = clearable;
-        this.clearIcon = clearIcon;
+        const resolvedClearIcon = clearIcon !== undefined ? clearIcon : defaultCloseIcon();
+        this.clearIcon = resolvedClearIcon;
         this._timer = null;
 
         this.input = h("input", {
@@ -37,7 +53,7 @@ export class SearchFilterBar {
                 "aria-label": "Clear search",
                 hidden: !value,
                 onclick: () => this.clear(),
-            }, clearIcon)
+            }, resolvedClearIcon)
             : null;
 
         const iconEl = icon ? h("span", { class: "ui-search-icon" }, icon) : null;

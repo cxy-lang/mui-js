@@ -112,6 +112,26 @@ export class Dropdown {
         return this.rawOptions;
     }
 
+    setOptions(newOptions) {
+        if (this.mode !== "select") return;
+        this.rawOptions = (newOptions || []).map((opt) =>
+            typeof opt === "object" && opt !== null
+                ? { value: String(opt.value), label: String(opt.label ?? opt.value) }
+                : { value: String(opt), label: String(opt) }
+        );
+        this.items = this.rawOptions.map((opt) => ({
+            label: opt.label,
+            value: opt.value,
+            action: () => this.select(opt.value),
+        }));
+        if (this.labelSpan) this.labelSpan.textContent = this.#labelFor(this._value);
+        this.#renderItems();
+    }
+
+    setValue(val) {
+        this.select(val, false);
+    }
+
     select(val, notify = true) {
         this._value = String(val ?? "");
         if (this.hiddenInput) this.hiddenInput.value = this._value;

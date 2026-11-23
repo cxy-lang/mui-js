@@ -38,14 +38,12 @@ pub func serveMuiDev(
     var sourceDir = String()
     if !distDir.empty() {
         sourceDir = String(distDir)
-    } else if exists(".cxy/packages/mui-js/.cxy/build/dist") {
-        sourceDir = ".cxy/packages/mui-js/.cxy/build/dist".S
-    } else if exists("../mui-js/.cxy/build/dist") {
-        sourceDir = "../mui-js/.cxy/build/dist".S
+    } else if exists(".cxy/build/deps/mui-js/dist") {
+        sourceDir = ".cxy/build/deps/mui-js/dist".S
+    } else if exists(".cxy/packages/deps/mui-js/dist") {
+        sourceDir = ".cxy/packages/deps/mui-js/dist".S
     } else if exists(".cxy/build/dist") {
         sourceDir = ".cxy/build/dist".S
-    } else if exists("./dist") {
-        sourceDir = "./dist".S
     }
 
     if sourceDir.empty() || !exists(sourceDir.str()) {
@@ -69,12 +67,12 @@ pub func loadMuiManifest(manifestPath: string = null): bool {
         p = "ui-static/dist/manifest.json".S
     } else if exists("dist/manifest.json") {
         p = "dist/manifest.json".S
+    } else if exists(".cxy/build/deps/mui-js/dist/manifest.json") {
+        p = ".cxy/build/deps/mui-js/dist/manifest.json".S
+    } else if exists(".cxy/packages/deps/mui-js/dist/manifest.json") {
+        p = ".cxy/packages/deps/mui-js/dist/manifest.json".S
     } else if exists(".cxy/build/dist/manifest.json") {
         p = ".cxy/build/dist/manifest.json".S
-    } else if exists(".cxy/packages/mui-js/.cxy/build/dist/manifest.json") {
-        p = ".cxy/packages/mui-js/.cxy/build/dist/manifest.json".S
-    } else if exists("../mui-js/.cxy/build/dist/manifest.json") {
-        p = "../mui-js/.cxy/build/dist/manifest.json".S
     }
 
     if p.empty() || !exists(p.str()) {

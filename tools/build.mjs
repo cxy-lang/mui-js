@@ -94,11 +94,14 @@ function hashed(file) {
     return createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 8);
 }
 
-// Builds mui-js's own modular client distribution into mui-js/dist
-async function buildSelf(bin) {
-    const dist = process.env.BUILD_DIR
-        ? path.join(process.env.BUILD_DIR, "dist")
-        : path.join(PKG_ROOT, ".cxy", "build", "dist");
+// Builds mui-js's own modular client distribution
+async function buildSelf(bin, flags = new Map()) {
+    const customOut = flags.get("output-dir") || flags.get("outdir");
+    const dist = customOut
+        ? path.resolve(process.cwd(), customOut)
+        : (process.env.BUILD_DIR
+            ? path.join(process.env.BUILD_DIR, "dist")
+            : path.join(PKG_ROOT, ".cxy", "build", "dist"));
     rmSync(dist, { recursive: true, force: true });
     mkdirSync(dist, { recursive: true });
 
@@ -546,7 +549,7 @@ if (flags.has("clean")) {
 const bin = await ensureEsbuild();
 
 if (flags.has("self")) {
-    await buildSelf(bin);
+    await buildSelf(bin, flags);
 } else {
     let config = {};
     const cfgPath = flags.get("config") || "ui.config.json";

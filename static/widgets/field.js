@@ -29,12 +29,12 @@ export class Field {
         });
 
         this.note = h("small", { class: "field-note ui-field-note" }, hint);
-        this.labelSpan = label ? h("span", { class: "field-label ui-field-label" }, label, required ? " *" : "") : null;
+        this.labelSpan = label ? h("span", { class: "field-label ui-field-label" }, label, required ? h("span", { class: "req required-mark" }, " *") : null) : null;
 
         const children = [];
         if (this.labelSpan) children.push(this.labelSpan);
         children.push(this.input);
-        if (hint) children.push(this.note);
+        children.push(this.note);
 
         this.el = inline
             ? h("label", { class: `field field-inline ui-field ui-field-inline ${className}`.trim() }, ...children)
@@ -57,6 +57,7 @@ export class Field {
         this.el.setAttribute("data-invalid", message ? "true" : "false");
         this.input.setAttribute("aria-invalid", message ? "true" : "false");
         this.note.textContent = message || this.hint;
+        this.note.classList.toggle("field-error", !!message);
     }
 
     clearError() {

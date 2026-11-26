@@ -1,0 +1,70 @@
+module mui_js_utils
+
+/// Parse a duration string like "30d", "12h", "5m", "45s", "1w", "1y", "0", or "never".
+/// Returns total duration in seconds as i64?, or null if zero/empty/never.
+pub func parseDuration(str: strview): i64? {
+    if str.empty() || str == "0".s || str == "never".s {
+        return null
+    }
+
+    var lastChar = str.[str.size() - 1`u64]
+    var numStr = str
+    var mult = 86400`i64 // default to days
+
+    if lastChar == 's'`char || lastChar == 'S'`char {
+        mult = 1`i64
+        numStr = str.substr(0, (str.size() - 1`u64) as i64)
+    } else if lastChar == 'm'`char {
+        mult = 60`i64
+        numStr = str.substr(0, (str.size() - 1`u64) as i64)
+    } else if lastChar == 'h'`char || lastChar == 'H'`char {
+        mult = 3600`i64
+        numStr = str.substr(0, (str.size() - 1`u64) as i64)
+    } else if lastChar == 'd'`char || lastChar == 'D'`char {
+        mult = 86400`i64
+        numStr = str.substr(0, (str.size() - 1`u64) as i64)
+    } else if lastChar == 'w'`char || lastChar == 'W'`char {
+        mult = 604800`i64
+        numStr = str.substr(0, (str.size() - 1`u64) as i64)
+    } else if lastChar == 'M'`char {
+        mult = 2592000`i64
+        numStr = str.substr(0, (str.size() - 1`u64) as i64)
+    } else if lastChar == 'y'`char || lastChar == 'Y'`char {
+        mult = 31536000`i64
+        numStr = str.substr(0, (str.size() - 1`u64) as i64)
+    }
+
+    var count = numStr.toInteger[i64]() catch 0`i64
+    if count <= 0`i64 {
+        return null
+    }
+    return count * mult
+}
+
+/// Format duration in seconds to human-readable string (e.g. "2h 15m 30s")
+pub func formatDuration(sec: u64): String {
+    if sec == 0`u64 {
+        return String("0s")
+    }
+
+    var days = sec / 86400`u64
+    var remDays = sec % 86400`u64
+    var hours = remDays / 3600`u64
+    var remHours = remDays % 3600`u64
+    var mins = remHours / 60`u64
+    var secs = remHours % 60`u64
+
+    if days > 0`u64 {
+        if hours > 0`u64 {
+            return f"{days}d {hours}h {mins}m"
+        }
+        return f"{days}d {mins}m"
+    }
+    if hours > 0`u64 {
+        return f"{hours}h {mins}m {secs}s"
+    }
+    if mins > 0`u64 {
+        return f"{mins}m {secs}s"
+    }
+    return f"{secs}s"
+}

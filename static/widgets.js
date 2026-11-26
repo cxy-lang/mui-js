@@ -34,3 +34,4 @@ export { SplitPane } from "./widgets/splitpane.js";
 export { StatusIndicator } from "./widgets/status.js";
 export { Avatar, AvatarGroup } from "./widgets/avatar.js";
 export { Sparkline, LineChart, BarChart, DonutChart } from "./widgets/chart.js";
+export { DurationInput, DurationField } from "./widgets/duration.js";

@@ -1,6 +1,6 @@
 package:
   name: mui-js
-  version: 0.1.0
+  version: 0.1.1
   license: MIT
   author: Carter Mbotho<lastcarter@gmail.com>
   description: Micro UI framework and zero-npm bundler for Cxy web applications

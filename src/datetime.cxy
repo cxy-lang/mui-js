@@ -1,0 +1,94 @@
+module mui_datetime
+
+import plugin "cxyml" as cxyml
+import { View } from "@cxyml"
+import { now, Time } from "stdlib/time.cxy"
+
+pub enum TimeFormat: u8 {
+    Relative,
+    Absolute
+}
+
+// Renders a unix timestamp as relative ("2 hours ago", "in 30 days") or absolute ("26/11/2026 14:00")
+pub class DateTime: View {
+    _display: String
+    _title: String
+
+    func `init`(timestamp: i64, format: TimeFormat = TimeFormat.Relative) {
+        if timestamp <= 0 {
+            _title = String()
+            _display = "--".S
+            return
+        }
+        var t = Time(timestamp)
+        var title = String()
+        t.format("%d/%m/%Y %H:%M", &title)
+        _title = &&title
+
+        if format == TimeFormat.Absolute {
+            _display = @copy _title
+        } else {
+            _display = formatRelative(timestamp)
+        }
+    }
+
+    @override
+    func render(os: &OutputStream): void {
+        cxyml::render("""<span class="datetime" title={{ _title }}>{{ _display }}</span>""")
+    }
+}
+
+func formatRelative(timestamp: i64): String {
+    var cur = now().timestamp()
+    if timestamp >= cur {
+        // Future timestamp (e.g. expiration)
+        var diff = timestamp - cur
+        if diff <= 0 {
+            return "Expired".S
+        }
+        if diff < 60 {
+            return f"in {diff}s"
+        }
+        if diff < 3600 {
+            var m = diff / 60
+            return f"in {m}m"
+        }
+        if diff < 86400 {
+            var h = diff / 3600
+            var suffix = h == 1 ? "" : "s"
+            return f"in {h} hr{suffix}"
+        }
+        var d = diff / 86400
+        var suffix = d == 1 ? "" : "s"
+        return f"in {d} day{suffix}"
+    }
+
+    // Past timestamp
+    var diff = cur - timestamp
+    if diff < 60 {
+        return "just now".S
+    }
+    if diff < 3600 {
+        var m = diff / 60
+        var suffix = m == 1 ? "" : "s"
+        return f"{m} min{suffix} ago"
+    }
+    if diff < 86400 {
+        var h = diff / 3600
+        var suffix = h == 1 ? "" : "s"
+        return f"{h} hr{suffix} ago"
+    }
+    if diff < (86400 * 30) {
+        var d = diff / 86400
+        var suffix = d == 1 ? "" : "s"
+        return f"{d} day{suffix} ago"
+    }
+    if diff < (86400 * 365) {
+        var months = diff / (86400 * 30)
+        var suffix = months == 1 ? "" : "s"
+        return f"{months} month{suffix} ago"
+    }
+    var years = diff / (86400 * 365)
+    var suffix = years == 1 ? "" : "s"
+    return f"{years} year{suffix} ago"
+}

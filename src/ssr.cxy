@@ -1,6 +1,6 @@
 module ssr
 
-import { Request, Response, Route } from "stdlib/http.cxy"
+import { Request, Response, Route, Status } from "stdlib/http.cxy"
 import { RenderScope, View } from "@cxyml"
 
 pub class Insert: View {
@@ -225,8 +225,12 @@ class SsrPage[EndPoint, Context, Page, Layout] {
     func mount() {
         // Create a route for the page
         var page = @copy this
-        var route = _endpoint(_path.str(), |&&page|(req: &const Request, resp: &Response): !void  => {
-            page.handle(req, resp)
+        var route = _endpoint(_path.str(), |&&page|(req: &const Request, resp: &Response): void => {
+            page.handle(req, resp) catch {
+                if !resp.isComplete() {
+                    resp.end(Status.InternalError)
+                }
+            }
         })
 
         #if #Context != #NoContext {

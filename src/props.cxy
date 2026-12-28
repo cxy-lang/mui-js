@@ -1,7 +1,7 @@
 // mui-js/src/props.cxy
 module mui_props
 
-import { View } from "@cxyml"
+import { RenderScope, View } from "@cxyml"
 import { toJSON } from "stdlib/json.cxy"
 
 // Serializes a model into a JSON string.
@@ -43,7 +43,7 @@ pub class JsonProps: View {
     }
 
     @override
-    func render(os: &OutputStream): void {
+    func render(os: &OutputStream, scope: &const RenderScope? = null): void {
         os << "<script type=\"application/json\" id=\"" << _id << "\">" << escapeForScript(_props.s()) << "</script>"
     }
 }

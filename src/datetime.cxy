@@ -1,7 +1,7 @@
 module mui_datetime
 
 import plugin "cxyml" as cxyml
-import { View } from "@cxyml"
+import { RenderScope, View } from "@cxyml"
 import { now, Time } from "stdlib/time.cxy"
 
 pub enum TimeFormat: u8 {
@@ -33,7 +33,7 @@ pub class DateTime: View {
     }
 
     @override
-    func render(os: &OutputStream): void {
+    func render(os: &OutputStream, scope: &const RenderScope? = null): void {
         cxyml::render("""<span class="datetime" title={{ _title }}>{{ _display }}</span>""")
     }
 }

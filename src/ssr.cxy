@@ -1,15 +1,15 @@
 module ssr
 
 import { Request, Response, Route } from "stdlib/http.cxy"
-import { View } from "@cxyml"
+import { RenderScope, View } from "@cxyml"
 
 pub class Insert: View {
     _view: View = null
     func `init`(view: View) { _view = &&view }
 
     @override
-    func render(os: &OutputStream) {
-        _view.render(os)
+    func render(os: &OutputStream, scope: &const RenderScope? = null): void {
+        _view.render(os, scope)
     }
 }
 

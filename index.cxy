@@ -44,3 +44,9 @@ export {
     parseDuration,
     formatDuration
 } from "./src/utils.cxy"
+
+// Export date/time display component
+export {
+    DateTime,
+    TimeFormat
+} from "./src/datetime.cxy"

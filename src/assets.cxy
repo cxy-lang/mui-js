@@ -1,7 +1,7 @@
 // mui-js/src/assets.cxy
 module mui_assets
 
-import { View } from "@cxyml"
+import { RenderScope, View } from "@cxyml"
 import { exists } from "stdlib/path.cxy"
 import { execute, readAll } from "stdlib/os.cxy"
 import { HashMap } from "stdlib/hash.cxy"
@@ -116,7 +116,7 @@ pub class MuiAssets: View {
     }
 
     @override
-    func render(os: &OutputStream): void {
+    func render(os: &OutputStream, scope: &const RenderScope? = null): void {
         // Skeleton CSS
         var skel = muiAssetUrl("skeleton.css".s)
         if !skel.empty() {
